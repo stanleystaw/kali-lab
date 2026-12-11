@@ -29,25 +29,29 @@ print("Version corrigée :", db.execute(safe, ("%" + term + "%",)).fetchall())
 PYEOF
 chown kali:kali /home/kali/correction.py
 
-note "Étape 1 : vérifier que le site répond"
+note "Étape 1 : installer curl"
+run "sudo apt update"
+run "sudo apt install -y curl"
+
+note "Étape 2 : vérifier que le site répond"
 run "curl -sI https://$HOST/"
 
-note "Étape 2 : une recherche normale"
+note "Étape 3 : une recherche normale"
 run "curl -s -G \"https://$HOST/search\" --data-urlencode \"q=Souris\" | grep -o '<li>[^<]*</li>'"
 
-note "Étape 3 : une saisie qui casse la requête"
+note "Étape 4 : une saisie qui casse la requête"
 run "curl -s -G \"https://$HOST/search\" --data-urlencode \"q=Souris'\" | grep -o 'Erreur SQL[^<]*'"
 
-note "Étape 4 : ce que la requête peut lire d'autre"
+note "Étape 5 : ce que la requête peut lire d'autre"
 run "curl -s -G \"https://$HOST/search\" --data-urlencode \"q=Z%' UNION SELECT username, role FROM users --\" | grep -o '<li>[^<]*</li>'"
 
-note "Étape 5 : installer python3 pour tester la correction"
+note "Étape 6 : installer python3 pour tester la correction"
 run "sudo apt install -y python3"
 
-note "Étape 6 : lire la version corrigée"
+note "Étape 7 : lire la version corrigée"
 run "cat correction.py"
 
-note "Étape 7 : exécuter les deux versions sur la même saisie"
+note "Étape 8 : exécuter les deux versions sur la même saisie"
 run "python3 correction.py"
 
 note "Fin de la vidéo 3"
