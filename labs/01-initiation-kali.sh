@@ -26,7 +26,7 @@ bg() {                         # service de test lancé en arrière-plan, détac
   i=$((i+1)); id=$(printf %02d $i)
   printf '%s\n' "$1" > "$OUT/$id.cmd"
   echo; echo "\$ $1 &"
-  setsid bash -c "$1" >/dev/null 2>&1 < /dev/null &
+  setsid bash -c "$1" > "$OUT/$id.service.log" 2>&1 < /dev/null &
   echo "[lancé en arrière-plan]"
 }
 
@@ -34,8 +34,8 @@ note "Étape 1 : mise à jour de Kali"
 run "apt update"
 run "apt -y full-upgrade"
 
-note "Étape 2 : installer nmap et curl"
-run "apt install -y nmap curl"
+note "Étape 2 : installer nmap, curl et python3"
+run "apt install -y nmap curl python3"
 
 note "Étape 3 : lancer deux services de test sur cette machine"
 bg "python3 -m http.server 8080 --bind 127.0.0.1"
