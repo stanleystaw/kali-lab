@@ -22,17 +22,25 @@ run() {                        # commande réelle : tapée, exécutée, sortie e
   echo "[code de retour : $code]"
 }
 
+bg() {                         # service de test lancé en arrière-plan, détaché du shell
+  i=$((i+1)); id=$(printf %02d $i)
+  printf '%s\n' "$1" > "$OUT/$id.cmd"
+  echo; echo "\$ $1 &"
+  setsid bash -c "$1" >/dev/null 2>&1 < /dev/null &
+  echo "[lancé en arrière-plan]"
+}
+
 note "Étape 1 : mise à jour de Kali"
 run "apt update"
 run "apt -y full-upgrade"
 
-note "Étape 2 : installer nmap"
-run "apt install -y nmap"
+note "Étape 2 : installer nmap et curl"
+run "apt install -y nmap curl"
 
 note "Étape 3 : lancer deux services de test sur cette machine"
-run "python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &"
-run "python3 /lab/labs/target-ftp.py >/dev/null 2>&1 &"
-sleep 2
+bg "python3 -m http.server 8080 --bind 127.0.0.1"
+bg "python3 /lab/labs/target-ftp.py"
+sleep 3
 run "curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:8080/"
 
 note "Étape 4 : trouver les ports ouverts"
