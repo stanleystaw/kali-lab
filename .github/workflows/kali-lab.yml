@@ -1,0 +1,38 @@
+name: Kali lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      lab:
+        description: "Nom du script de cours dans labs/ (sans .sh)"
+        required: true
+        default: "01-reconnaissance"
+
+permissions:
+  contents: read
+
+jobs:
+  run-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the lab in a Kali container
+        env:
+          LAB: ${{ inputs.lab }}
+        run: |
+          mkdir -p logs
+          docker run --rm -e LAB="$LAB" -v "$PWD:/lab" -w /lab kalilinux/kali-rolling bash -c '
+            set -e
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nmap curl python3 > /dev/null
+            bash "labs/${LAB}.sh"
+          ' 2>&1 | tee "logs/${LAB}.txt"
+
+      - name: Save the output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-output-${{ inputs.lab }}
+          path: logs/
