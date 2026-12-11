@@ -6,7 +6,11 @@ on:
       lab:
         description: "Nom du script de cours dans labs/ (sans .sh)"
         required: true
-        default: "01-initiation-kali"
+        default: "00-bases-kali"
+      target:
+        description: "Nom d'hôte à scanner (cours 2 uniquement)"
+        required: false
+        default: "lab-boutique-formation.onrender.com"
 
 permissions:
   contents: read
@@ -21,9 +25,11 @@ jobs:
       - name: Run the lab in a Kali container
         env:
           LAB: ${{ inputs.lab }}
+          TARGET: ${{ inputs.target }}
         run: |
           mkdir -p logs
-          docker run --rm -e LAB="$LAB" -v "$PWD:/lab" -w /lab kalilinux/kali-rolling \
+          docker run --rm --hostname kali -e LAB="$LAB" -e TARGET="$TARGET" \
+            -v "$PWD:/lab" -w /lab kalilinux/kali-rolling \
             bash "labs/${LAB}.sh" 2>&1 | tee "logs/${LAB}.txt"
 
       - name: Save the output
