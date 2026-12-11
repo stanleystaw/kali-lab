@@ -10,22 +10,18 @@ HOST="${TARGET:?TARGET doit être défini}"
 # Préparation (non filmée) : fichier de comparaison, lisible par l'utilisateur kali.
 cat > /home/kali/correction.py <<'PYEOF'
 import sqlite3
-
 db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE products (name TEXT, price REAL)")
-db.execute("CREATE TABLE users (username TEXT, role TEXT)")
-db.execute("INSERT INTO products VALUES ('Souris fictive', 19.0)")
-db.execute("INSERT INTO users VALUES ('admin', 'admin'), ('alice', 'user')")
-
+db.executescript("""
+CREATE TABLE products (name, price);
+INSERT INTO products VALUES ('Souris', 19);
+CREATE TABLE users (username, role);
+INSERT INTO users VALUES ('admin', 'admin');
+""")
 term = "Z%' UNION SELECT username, role FROM users --"
-
-# Version fragile : le texte est collé dans la requête.
 vuln = "SELECT name, price FROM products WHERE name LIKE '%" + term + "%'"
-print("Version fragile :", db.execute(vuln).fetchall())
-
-# Version corrigée : le texte reste une donnée, il ne modifie pas la requête.
 safe = "SELECT name, price FROM products WHERE name LIKE ?"
-print("Version corrigée :", db.execute(safe, ("%" + term + "%",)).fetchall())
+print("Fragile :", db.execute(vuln).fetchall())
+print("Corrigée :", db.execute(safe, ("%" + term + "%",)).fetchall())
 PYEOF
 chown kali:kali /home/kali/correction.py
 
