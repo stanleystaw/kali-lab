@@ -109,9 +109,9 @@ note "Étape 20 : installer python3"
 run "sudo apt install -y python3"
 
 note "Étape 21 : lire la version corrigée"
-run "cat correction.py"
+run "cat ~/correction.py"
 
 note "Étape 22 : comparer les deux versions avec la même saisie"
-run "python3 correction.py"
+run "python3 ~/correction.py"
 
 note "Fin de la vidéo 3"
